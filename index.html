@@ -5,9 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Easy Park Lite | Smart Parking System</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="script.js" defer></script>
   <link rel="icon" type="image/png" href="assets/logo.png">
+  <!-- Library disimpan lokal supaya demo tetap jalan tanpa internet -->
+  <script src="assets/vendor/lucide.min.js" defer></script>
+  <script src="assets/vendor/chart.umd.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/analytics.js" defer></script>
+  <script src="js/realtime.js" defer></script>
+  <script src="js/esp32.js" defer></script>
+  <script src="js/app.js" defer></script>
 </head>
 <body>
 
@@ -100,6 +106,9 @@
     </div>
 
     <div class="topbar-right">
+        <span class="connection-badge" id="connection-badge">
+        <b class="pulse"></b><span>Simulasi</span>
+        </span>
         <span class="role-indicator" id="role-indicator">
         Mode Pengguna
         </span>
@@ -121,7 +130,7 @@
         </div>
 
         <div class="welcome-icon">
-          <i data-lucide="parking-square"></i>
+          <i data-lucide="square-parking"></i>
         </div>
       </div>
 
@@ -141,7 +150,7 @@
           <div class="stat-heading">
             <p>Slot Kosong</p>
             <span class="stat-icon green">
-              <i data-lucide="check-circle-2"></i>
+              <i data-lucide="circle-check"></i>
             </span>
           </div>
           <h2 data-stat="kosong">0</h2>
@@ -177,9 +186,9 @@
           <div class="panel-heading">
             <div>
               <h2>Denah Area Parkir</h2>
-              <p>Informasi ketersediaan enam slot parkir.</p>
+              <p>Status slot diperbarui otomatis dari sensor ultrasonik.</p>
             </div>
-            <span class="simulation-label">Simulasi</span>
+            <span class="simulation-label">Real-time</span>
           </div>
 
           <div class="legend">
@@ -237,6 +246,22 @@
               Memuat kondisi parkir...
             </span>
           </div>
+
+          <div class="prediction-box">
+            <div class="prediction-heading">
+              <i data-lucide="sparkles"></i>
+              <strong>Prediksi Jam Sibuk</strong>
+            </div>
+            <p data-prediction="peak">Menghitung pola parkir...</p>
+            <small data-prediction="next"></small>
+          </div>
+
+          <button type="button" id="notif-btn"
+                  class="btn btn-outline full-width notif-btn"
+                  aria-pressed="false">
+            <i data-lucide="bell"></i>
+            <span>Aktifkan notifikasi hampir penuh</span>
+          </button>
         </div>
 
       </div>
@@ -252,7 +277,7 @@
               <h2>Pilih Slot Parkir</h2>
               <p>Klik slot hijau untuk melakukan reservasi.</p>
             </div>
-            <span class="simulation-label">6 Slot</span>
+            <span class="simulation-label" data-stat-label>Denah</span>
           </div>
 
           <div class="legend">
@@ -312,14 +337,14 @@
             <div class="info-box">
               <i data-lucide="clock-3"></i>
               <span>
-                Reservasi berlaku selama 15 menit
-                setelah booking dikonfirmasi.
+                Reservasi berlaku selama 15 menit. Slot otomatis
+                dilepas jika kendaraan tidak datang.
               </span>
             </div>
 
             <button type="submit"
                     class="btn btn-primary full-width">
-              <i data-lucide="check-circle-2"></i>
+              <i data-lucide="circle-check"></i>
               Konfirmasi Booking
             </button>
           </form>
@@ -371,23 +396,82 @@
         </div>
       </div>
 
-      <div class="panel">
-        <h2>Manajemen Status Parkir</h2>
-        <p>
-          Kelola kondisi slot parkir secara manual.
-        </p>
+      <div class="dashboard-grid">
+        <div class="panel">
+          <h2>Manajemen Status Parkir</h2>
+          <p>
+            Status dibaca otomatis dari sensor. Pada mode simulasi,
+            status juga bisa diubah manual.
+          </p>
 
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Slot</th>
-                <th>Status</th>
-                <th>Ubah Status</th>
-              </tr>
-            </thead>
-            <tbody id="management-table"></tbody>
-          </table>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Slot</th>
+                  <th>Status</th>
+                  <th>Sejak</th>
+                  <th>Ubah Status</th>
+                </tr>
+              </thead>
+              <tbody id="management-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="panel">
+            <h2>Koneksi Alat (ESP32)</h2>
+            <p>
+              Hubungkan langsung ke alat lewat WiFi yang sama.
+              Alamat IP tampil di LCD / Serial Monitor alat.
+            </p>
+            <form id="esp32-form" class="esp32-form">
+              <input type="text" id="esp32-input" inputmode="url"
+                     placeholder="contoh: 192.168.1.100"
+                     aria-label="Alamat IP ESP32" autocomplete="off">
+              <button type="submit" class="btn btn-primary">Hubungkan</button>
+            </form>
+            <p id="esp32-status" class="esp32-status"></p>
+            <button type="button" id="esp32-clear" class="btn btn-outline full-width" hidden>
+              Putuskan ESP32
+            </button>
+          </div>
+
+          <div class="panel">
+            <h2>Perangkat Sensor</h2>
+            <p>Status node ESP32 di area parkir.</p>
+            <div id="device-list" class="device-list"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Papan Info Gerbang</h2>
+            <p>Tampilan layar di pintu masuk.</p>
+            <div class="oled" aria-live="polite">
+              <span class="oled-title">EASY PARK LITE</span>
+              <span class="oled-label">Slot tersedia:</span>
+              <span class="oled-value">
+                <b id="oled-available">0</b> dari <b id="oled-total">0</b>
+              </span>
+            </div>
+          </div>
+
+          <div class="panel" id="simulation-panel">
+            <h2>Simulasi Sensor</h2>
+            <p>
+              Mensimulasikan kendaraan datang dan pergi untuk demo
+              tanpa perangkat keras.
+            </p>
+            <label class="switch-row">
+              <input type="checkbox" id="auto-sim-toggle">
+              <span class="switch" aria-hidden="true"></span>
+              <span>Simulasi otomatis</span>
+            </label>
+            <button type="button" id="reset-data" class="btn btn-outline full-width">
+              <i data-lucide="rotate-ccw"></i>
+              Reset Data Simulasi
+            </button>
+          </div>
         </div>
       </div>
 
@@ -395,6 +479,12 @@
 
     <!-- LAPORAN PARKIR -->
     <section id="page-laporan" class="page">
+
+      <div class="print-header">
+        <h1>Laporan Parkir Easy Park Lite</h1>
+        <p id="print-date"></p>
+      </div>
+
 
       <div class="stats">
         <div class="stat-card">
@@ -428,11 +518,93 @@
         </div>
       </div>
 
+      <div class="stats kpi-row">
+        <div class="stat-card">
+          <div class="stat-heading">
+            <p>Jam Tersibuk</p>
+            <span class="stat-icon red"><i data-lucide="trending-up"></i></span>
+          </div>
+          <h2 id="kpi-peak">-</h2>
+          <small id="kpi-peak-note"></small>
+        </div>
+        <div class="stat-card">
+          <div class="stat-heading">
+            <p>Jam Tersepi</p>
+            <span class="stat-icon green"><i data-lucide="activity"></i></span>
+          </div>
+          <h2 id="kpi-quiet">-</h2>
+          <small id="kpi-quiet-note"></small>
+        </div>
+        <div class="stat-card">
+          <div class="stat-heading">
+            <p>Rata-rata Durasi</p>
+            <span class="stat-icon blue"><i data-lucide="timer"></i></span>
+          </div>
+          <h2 id="kpi-duration">-</h2>
+          <small id="kpi-duration-note"></small>
+        </div>
+        <div class="stat-card">
+          <div class="stat-heading">
+            <p>Kendaraan / Hari</p>
+            <span class="stat-icon yellow"><i data-lucide="car-front"></i></span>
+          </div>
+          <h2 id="kpi-vehicles">-</h2>
+          <small>Rata-rata kendaraan masuk</small>
+        </div>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Grafik Okupansi</h2>
+            <p id="chart-title">Rata-rata okupansi per jam</p>
+          </div>
+          <span class="simulation-label" id="analytics-source">Data</span>
+        </div>
+
+        <div class="chart-controls">
+          <div class="chart-tabs" role="tablist" aria-label="Periode grafik">
+            <button type="button" class="chart-tab active" role="tab"
+                    aria-selected="true" data-view="hour">Per Jam</button>
+            <button type="button" class="chart-tab" role="tab"
+                    aria-selected="false" data-view="day">Per Hari</button>
+            <button type="button" class="chart-tab" role="tab"
+                    aria-selected="false" data-view="week">Per Minggu</button>
+          </div>
+
+          <label class="range-label">
+            Rentang
+            <select id="range-select" class="status-select">
+              <option value="7">7 hari terakhir</option>
+              <option value="14">14 hari terakhir</option>
+              <option value="30">30 hari terakhir</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="occupancy-chart"
+                  aria-label="Grafik okupansi parkir" role="img"></canvas>
+        </div>
+        <p class="chart-note" id="chart-note">
+          Batang lebih gelap = jam tersibuk.
+        </p>
+
+        <div class="prediction-box">
+          <div class="prediction-heading">
+            <i data-lucide="sparkles"></i>
+            <strong>Prediksi</strong>
+          </div>
+          <p data-prediction="peak"></p>
+          <small data-prediction="next"></small>
+        </div>
+      </div>
+
       <div class="panel report-panel">
         <div class="panel-heading">
           <div>
             <h2>Riwayat Aktivitas</h2>
-            <p>Catatan aktivitas simulasi parkir.</p>
+            <p>30 aktivitas terbaru (lengkap di ekspor CSV).</p>
           </div>
         </div>
 
@@ -449,16 +621,28 @@
           </table>
         </div>
 
-        <button id="export-csv" class="btn btn-outline">
-          <i data-lucide="download"></i>
-          Ekspor CSV
-        </button>
+        <div class="button-row export-row">
+          <button type="button" id="export-csv" class="btn btn-outline">
+            <i data-lucide="download"></i>
+            Ekspor Riwayat (CSV)
+          </button>
+          <button type="button" id="export-analytics" class="btn btn-outline">
+            <i data-lucide="file-text"></i>
+            Ekspor Analitik (CSV)
+          </button>
+          <button type="button" id="export-pdf" class="btn btn-primary">
+            <i data-lucide="printer"></i>
+            Cetak / Simpan PDF
+          </button>
+        </div>
       </div>
 
     </section>
 
   </main>
 </div>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
 
 </body>
 </html>
