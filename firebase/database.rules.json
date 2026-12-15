@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "parking": {
+      ".read": true,
+      "sensors": {
+        "$slot": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['occupied', 'ts'])"
+        }
+      },
+      "events": {
+        ".indexOn": ["ts"],
+        ".write": true,
+        "$event": {
+          ".validate": "newData.hasChildren(['slot', 'occupied', 'ts'])"
+        }
+      },
+      "nodes": {
+        "$node": {
+          ".write": true
+        }
+      },
+      "reserved": {
+        "$slot": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['expiresAt', 'code']) && newData.child('expiresAt').isNumber()"
+        }
+      }
+    }
+  }
+}

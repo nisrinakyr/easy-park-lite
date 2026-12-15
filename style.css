@@ -913,9 +913,6 @@ th {
   margin-top: 25px;
 }
 
-#export-csv {
-  margin-top: 20px;
-}
 
 /* ROLE-SPECIFIC VIEW */
 
@@ -1076,4 +1073,556 @@ body.role-admin .slot.kosong {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* ==========================================
+   FITUR TAMBAHAN: REAL-TIME, PREDIKSI, ANALITIK
+   ========================================== */
+
+.muted-text {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Status koneksi di topbar */
+
+.connection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 25px;
+  background: #eef2f7;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.connection-badge .pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.connection-badge.live {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.connection-badge.live .pulse {
+  background: var(--success);
+  animation: pulse 1.6s infinite;
+}
+
+.connection-badge.offline {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.connection-badge.offline .pulse {
+  background: var(--danger);
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+  70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* Peringatan hampir penuh */
+
+.info-box.warning {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+/* Prediksi */
+
+.prediction-box {
+  background: #f8fbff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.prediction-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.prediction-heading svg {
+  width: 16px;
+  height: 16px;
+  color: #a16207;
+}
+
+.prediction-box p {
+  font-size: 13px;
+  color: var(--text) !important;
+  line-height: 1.5;
+}
+
+.prediction-box small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.notif-btn {
+  font-size: 13px;
+  padding: 11px 14px;
+}
+
+.notif-btn.active {
+  background: #e4f4ff;
+}
+
+/* Slot offline (sensor tidak mengirim data) */
+
+.slot.offline {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.status-offline {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* Jarak sensor di kartu slot */
+
+.slot .slot-distance {
+  font-size: 10px;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.parking-grid[hidden] {
+  display: none;
+}
+
+/* Koneksi ESP32 */
+
+.esp32-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.esp32-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.esp32-form .btn {
+  padding: 11px 16px;
+  white-space: nowrap;
+}
+
+.esp32-status {
+  font-size: 13px !important;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  line-height: 1.5;
+}
+
+.esp32-status.ok { background: #dcfce7; color: #166534 !important; }
+.esp32-status.error { background: #fee2e2; color: #991b1b !important; }
+.esp32-status.warning { background: #fff7ed; color: #9a3412 !important; }
+
+#esp32-clear[hidden] {
+  display: none;
+}
+
+/* Halaman manajemen */
+
+.side-stack {
+  display: grid;
+  gap: 24px;
+}
+
+.device-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.device-list .info-box {
+  margin: 4px 0 0;
+}
+
+.device-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.device-item svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary-light);
+  flex-shrink: 0;
+}
+
+.device-item div {
+  flex: 1;
+  min-width: 0;
+}
+
+.device-item strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.device-item small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.device-status {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+.device-item.online .device-status {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.device-item.offline .device-status {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Simulasi layar OLED 128x64 */
+
+.oled {
+  margin-top: 16px;
+  background: #050a14;
+  border: 6px solid #1e293b;
+  border-radius: 8px;
+  padding: 16px;
+  font-family: "Courier New", monospace;
+  color: #7dd3fc;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+
+.oled-title {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #fde047;
+}
+
+.oled-label {
+  font-size: 13px;
+}
+
+.oled-value {
+  font-size: 20px;
+}
+
+.oled-value b {
+  font-size: 30px;
+  color: #ffffff;
+}
+
+/* Toggle switch */
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch-row input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switch {
+  width: 44px;
+  height: 24px;
+  border-radius: 20px;
+  background: #cbd5e1;
+  position: relative;
+  transition: 0.2s;
+  flex-shrink: 0;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: 0.2s;
+}
+
+.switch-row input:checked + .switch {
+  background: var(--primary-light);
+}
+
+.switch-row input:checked + .switch::after {
+  transform: translateX(20px);
+}
+
+.switch-row input:focus-visible + .switch {
+  outline: 3px solid var(--sky-blue);
+  outline-offset: 2px;
+}
+
+/* Laporan & grafik */
+
+.kpi-row {
+  margin-top: 25px;
+}
+
+.kpi-row .stat-card h2 {
+  font-size: 24px;
+}
+
+.chart-panel {
+  margin-top: 0;
+}
+
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.chart-tabs {
+  display: inline-flex;
+  padding: 4px;
+  background: #eef4fa;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.chart-tab {
+  border: 0;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chart-tab.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(7, 51, 132, 0.08);
+}
+
+.range-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chart-box {
+  position: relative;
+  height: 300px;
+}
+
+.chart-note {
+  font-size: 12px !important;
+  margin: 10px 0 16px;
+}
+
+.chart-note[hidden] {
+  display: none;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.export-row {
+  margin-top: 20px;
+}
+
+.countdown-box small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.print-header {
+  display: none;
+}
+
+/* Toast notifikasi */
+
+.toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  gap: 10px;
+  z-index: 50;
+  max-width: min(380px, calc(100vw - 40px));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(7, 51, 132, 0.25);
+  animation: toast-in 0.25s ease-out;
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.toast.warning {
+  background: #9a3412;
+}
+
+.toast svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.toast.hide {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@media (max-width: 650px) {
+  .topbar-right {
+    flex-wrap: wrap;
+  }
+
+  .chart-box {
+    height: 240px;
+  }
+
+  .chart-tab {
+    padding: 8px 10px;
+  }
+
+  th, td {
+    padding: 12px 10px;
+  }
+
+  .button-row .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Cetak / Simpan PDF: hanya isi laporan */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body {
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sidebar,
+  .topbar,
+  .chart-controls,
+  .export-row,
+  .toast-container {
+    display: none !important;
+  }
+
+  .content {
+    padding: 0;
+  }
+
+  .print-header {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .print-header h1 {
+    color: var(--primary);
+    font-size: 22px;
+  }
+
+  .print-header p {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .panel,
+  .stat-card {
+    box-shadow: none;
+    border: 1px solid var(--border);
+    break-inside: avoid;
+  }
+
+  .stats {
+    gap: 10px;
+  }
+
+  .chart-box {
+    height: 260px;
+  }
+
+  /* Grafik mengikuti lebar kertas */
+  .chart-box canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
 }
